@@ -1,0 +1,25 @@
+name: Keep API awake
+
+# Render's free plan stops the API after ~15 minutes without traffic, and a cold start takes minutes.
+# /health does not touch the database, so the database can still scale to zero.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: keep-alive
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Ping /health
+        env:
+          HEALTH_URL: ${{ vars.KEEP_ALIVE_URL || 'https://sanchiti-api.onrender.com/health' }}
+        # Long timeout and retries: if the API did fall asleep, this request is what wakes it.
+        run: curl -fsS --max-time 120 --retry 2 --retry-delay 5 --retry-all-errors "$HEALTH_URL"

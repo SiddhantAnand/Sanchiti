@@ -49,6 +49,11 @@ Two containers plus Postgres. Images are published to GHCR on every push to `mai
 [.github/workflows/ci.yml](.github/workflows/ci.yml): tests on every push/PR; on `main` it publishes both images and
 calls the host's deploy hooks if the repository secrets `DEPLOY_HOOK_API` / `DEPLOY_HOOK_WEB` are set.
 
+[.github/workflows/keep-alive.yml](.github/workflows/keep-alive.yml): pings the API's `/health` every 10 minutes so a
+free host (Render) doesn't put it to sleep; a cold start there takes minutes. Set the repository variable
+`KEEP_ALIVE_URL` to ping a different URL, or disable the workflow if the host never sleeps. GitHub pauses scheduled
+workflows after 60 days without repository activity; re-enable it from the Actions tab.
+
 ## Forgotten password
 
 Passwords are stored only as BCrypt hashes, so they can't be looked up — only reset.
